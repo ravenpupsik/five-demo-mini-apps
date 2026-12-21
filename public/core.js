@@ -11,7 +11,15 @@ const btn=(act,html,cl='',attrs='')=>`<button type="button" data-act="${act}" cl
 let timer
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('show'),3600)}
 const ast=()=>new Date(Date.now()+18e6).toISOString().slice(0,16), day=i=>new Date(Date.now()+18e6+i*864e5).toISOString().slice(0,10)
-const format=(s,opts={day:'numeric',month:'short'})=>new Date(s.slice(0,10)+'T12:00Z').toLocaleDateString(t('ru-RU','kk-KZ'),{...opts,timeZone:'UTC'})
+// WebViews may lack kk-KZ locale data and render a placeholder month.
+function format(s,opts={}){
+ const d=new Date(s.slice(0,10)+'T12:00Z')
+ if(opts.weekday)return t(['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],['Жс','Дс','Сс','Ср','Бс','Жм','Сб'])[d.getUTCDay()]
+ const m=d.getUTCMonth()
+ const months=t('Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь','Қаңтар Ақпан Наурыз Сәуір Мамыр Маусым Шілде Тамыз Қыркүйек Қазан Қараша Желтоқсан').split(' ')
+ if(opts.year)return months[m]+' '+d.getUTCFullYear()
+ return d.getUTCDate()+' '+t('янв фев мар апр мая июн июл авг сен окт ноя дек'.split(' ')[m],months[m].toLowerCase())
+}
 const slotText=s=>format(s)+' · '+s.slice(11,16), slots=d=>Array.from({length:9},(_,i)=>d+'T'+(10+i)+':00')
 let state,local=location.protocol==='file:',admin='',page='home',draft={},date=day(0),selected='',tab='orders',locked=false,device=b[5]
 const key=()=>'repair.v1.'+brand,price=s=>state.prices[s]??services[s][2],label=s=>services[s]?.[kk]||esc(s),money=v=>Number(v).toLocaleString('ru-RU')+' ₸'
