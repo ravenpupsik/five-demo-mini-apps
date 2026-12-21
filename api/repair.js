@@ -1,4 +1,4 @@
-import { ApiError, buildRequest, databaseReady, ensure, query } from '../lib/repair.js'
+import { ApiError, buildRequest, databaseReady, ensure, query, matches } from '../lib/repair.js'
 import { notify, verifiedUser, webhook } from '../lib/telegram.js'
 
 export default async function handler(req, res) {
@@ -17,6 +17,11 @@ export default async function handler(req, res) {
     if (hook) {
       await webhook(req.headers['x-telegram-bot-api-secret-token'], input)
       return reply(200, { ok: true })
+    }
+    if (input.action==='configureBot'||input.action==='botInfo') {
+      ensure(matches(req.headers['x-setup-key'],process.env.WEBHOOK_SECRET),'Forbidden',403)
+      const {configure}=await import('../lib/configure.js')
+      return reply(200,await configure(input.action==='configureBot'))
     }
     const params = buildRequest(input, input.action === 'create' ? verifiedUser(input.initData) : undefined)
     const { update, ...result } = await query(params)
