@@ -1,3 +1,4 @@
+import {active} from '../lib/active.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -14,12 +15,12 @@ test('SQLite — приём, права и история, блокировка,
   let api=localApi(path)
   t.after(()=>{api.close();process.env=env;rmSync(folder,{recursive:true,force:true})})
   const network=t.mock.method(globalThis,'fetch',()=>{throw Error('network')})
-  const client={brand:'garant',owner:randomUUID()}
+  const client={brand:active,owner:randomUUID()}
   const stranger={owner:randomUUID()}
   const admin={admin:'demo'}
-  const slot=new Date(Date.now()+29*3600000).toISOString().slice(0,10)+'T11:00'
+  const slot=Array.from({length:7},(_,i)=>new Date(Date.now()+29*3600000+i*86400000)).find(d=>d.getUTCDay()>0&&d.getUTCDay()<6).toISOString().slice(0,10)+'T11:00'
   const photo='data:image/jpeg;base64,'+Buffer.from([255,216,255,0,255,217]).toString('base64')
-  const order={id:randomUUID(),slot,phone:'+7 700 000 00 00',name:'Демо',device:'phone',model:'iPhone',service:'battery',photo}
+  const order={id:randomUUID(),slot,phone:'+7 700 000 00 00',name:'Демо',device:active==='bazaar'?'laptop':'phone',model:'iPhone',service:(active==='bazaar'?'matrix':'battery'),photo}
   function call(action='state',values={},code=200) {
     const res={setHeader(){},status(n){this.code=n;return this},json(b){this.body=b}}
     api({method:'POST',body:{...client,action,...values}},res)
@@ -28,8 +29,8 @@ test('SQLite — приём, права и история, блокировка,
   }
   assert.equal(call().sqlite,true)
   assert.equal(call().localAdmin,true)
-  call('price',{service:'battery',price:19000},403)
-  call('price',{...admin,service:'battery',price:19000})
+  call('price',{service:(active==='bazaar'?'matrix':'battery'),price:19000},403)
+  call('price',{...admin,service:(active==='bazaar'?'matrix':'battery'),price:19000})
   call('block',{...admin,slot,blocked:true})
   assert.deepEqual(call().blocked,[slot])
   call('create',{order},409)
@@ -38,7 +39,7 @@ test('SQLite — приём, права и история, блокировка,
   assert.equal(call().orders[0].price,19000)
   assert.equal(call('state',stranger).orders.length,0)
   assert.equal(call('state',{...stranger,...admin}).orders.length,1)
-  assert.equal(call('state',{brand:'bazaar',...admin}).orders.length,0)
+  call('state',{brand:'unpublished',...admin},400)
   call('photo',{...stranger,id:order.id},404)
   assert.equal(call('photo',{id:order.id}).photo,photo)
   call('block',{...admin,slot,blocked:true},409)

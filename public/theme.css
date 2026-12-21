@@ -1,0 +1,69 @@
+.fact,.address,.part{display:flex;align-items:center;gap:10px}
+.fact{font-size:14px;line-height:1.42;margin:17px 4px 0;color:var(--muted)}
+.fact svg{color:var(--accent)}
+.address{margin-top:20px;width:100%;text-align:left;padding:20px;justify-content:flex-start}
+.address small{margin-top:5px}
+.address>svg:first-child{color:var(--accent)}
+.address span{flex:1}
+.part{border-radius:14px;background:var(--wash);padding:12px;cursor:pointer;margin-top:6px}
+.part input{margin:0;width:19px;height:19px;accent-color:var(--ink)}
+.part strong{margin-left:auto;white-space:nowrap}
+.days button:disabled{opacity:.35}
+.devices[style*="count:6"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.device span,.quick h2,.brand{overflow-wrap:anywhere}
+.again{margin-top:20px}.again .quick{flex-direction:row;align-items:center}
+.again .quick p{display:none}.again .quick .soft{width:auto;margin-left:auto}
+.dialog p,dialog p{margin:12px 0}
+h1{font-size:clamp(29px,3.45vw,46px)}
+.service strong{max-width:43%;text-align:right}
+body[data-brand=rempoint]{background:#faf9f7;color:#21201e;--border:#e6e3dd;--muted:#67645e;--ink:#c52a21;--r:17px}
+.rp{display:inline-flex;align-items:center;letter-spacing:.02em;font-size:23px;gap:3px}
+.rp b:first-child{color:#d71d13}.rp b:last-child{border:1.6px solid;padding:0 4px}
+body[data-brand=rempoint] .hero{background:linear-gradient(110deg,#f0eee9,#eae7e0);color:#201d1a}
+body[data-brand=rempoint] .orb,body[data-brand=rempoint] .hero:before{display:none}
+body[data-brand=rempoint] .heroText small{color:#413c37;border:none;padding:0;background:none;letter-spacing:.1em;text-transform:uppercase;font-size:11px}
+body[data-brand=rempoint] .heroText small svg{color:var(--accent)}
+body[data-brand=rempoint] h1{font-weight:550}
+body[data-brand=rempoint] .white{color:white;background:#cc2b20;box-shadow:none;border-radius:10px}
+body[data-brand=rempoint] .quick{background:#292825;color:#fff;border:none}
+body[data-brand=rempoint] .quick p{color:#d0cec9}
+body[data-brand=rempoint] .quick .soft{background:#fff;color:var(--accent)}
+body[data-brand=rempoint] .quick .symbol{color:#fff;background:#ce3127}
+body[data-brand=bazaar],body[data-brand=goodok]{--r:16px;--muted:#a9b8cf;--border:#263047;--wash:#16283b;--ink:#76b4ff;color:#f5f8ff;background:#080c15;color-scheme:dark}
+body[data-brand=bazaar]{--ink:#3ddcf1;--wash:#082a36;--r:12px}
+body:is([data-brand=bazaar],[data-brand=goodok]) :is(header,.device,.panel,dialog,.round,.days button,.slots button,.chips button,.line,select,textarea,input){color:inherit;background:#101725;border-color:var(--border)}
+body:is([data-brand=bazaar],[data-brand=goodok]) .hero{background:radial-gradient(ellipse at 86% 65%,#123d80,#0b1425 70%);border:1px solid var(--border)}
+body[data-brand=bazaar] .hero{background:radial-gradient(ellipse at 80% 50%,#073a46,transparent),linear-gradient(90deg,#ffffff08 1px,transparent 1px),linear-gradient(#ffffff08 1px,transparent 1px);background-size:auto,26px 26px,26px 26px}
+body[data-brand=bazaar] .hero :is(h1,small),.tb b{color:#07dbf5}
+body[data-brand=bazaar] .orb{display:none}
+body:is([data-brand=bazaar],[data-brand=goodok]) :is(.primary,.white,.chosen){background:#2970ea;color:white}
+body[data-brand=bazaar] :is(.primary,.white,.chosen){background:#26d37e;color:#03251c}
+body:is([data-brand=bazaar],[data-brand=goodok]) .done i,body:is([data-brand=bazaar],[data-brand=goodok]) .now i{color:#071527}
+body:is([data-brand=bazaar],[data-brand=goodok]) .closed{background:#653235!important;color:white}
+body:is([data-brand=bazaar],[data-brand=goodok]) nav button:not(.active),body:is([data-brand=bazaar],[data-brand=goodok]) .lang{color:#bfc9db}
+body[data-brand=goodok] .logo{background:#236bfa}
+body[data-brand=goodok] .hero .art{width:41%;right:3%}
+body[data-brand=garant] .hero{background:linear-gradient(120deg,#003b31,#028c72)}
+body[data-brand=garant] .device{border-radius:12px}
+body[data-brand=remteam] .logo{border-radius:50%;background:white;border:3px solid var(--accent);color:var(--accent)}
+body[data-brand=remteam] .hero{background:linear-gradient(135deg,#071724,#255879);border-top:6px solid #129deb}
+body[data-brand=remteam] .white{background:#0489ca;color:white;border-radius:24px}
+@media(max-width:970px){.devices[style*="count:5"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+ body:is([data-brand=bazaar],[data-brand=goodok]) nav{background:#0e1522}
+ .fact{font-size:13px;margin:13px 2px 0;align-items:flex-start}
+ .hero h1{font-size:clamp(20px,6.1vw,35px)}
+ :lang(kk) .hero h1{font-size:clamp(18px,5.4vw,32px)}
+ .hero .white{font-size:clamp(12px,3.55vw,15px);gap:5px;padding:9px 12px}
+ .heroText{max-width:58%}
+ .rp{font-size:20px}
+ body[data-brand=rempoint] .quick .soft{background:transparent;color:#ff938b}
+ .quick h2{padding-right:18px}
+ .address{padding:15px;font-size:14px}
+ .again .quick .soft{width:100%;margin:0}
+}
+@media(max-width:620px){
+ .devices[style*="count:6"],.devices[style*="count:5"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .devices[style*="count:5"] .device:last-child{grid-column:span 2;display:flex;justify-content:space-between}
+ .devices[style*="count:5"] .device:last-child div{width:80px}
+}

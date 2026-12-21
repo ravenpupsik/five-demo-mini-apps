@@ -31,15 +31,6 @@ revoke all on public.repair_entries, public.repair_prices from anon, authenticat
 grant select, insert, update, delete on public.repair_entries, public.repair_prices to service_role;
 
 -- Only the server invokes this function. p is built from allowlisted fields.
-create table if not exists public.repair_showcase (
-  singleton boolean primary key default true check (singleton),
-  brand text not null check(brand in ('rempoint','bazaar','goodok','garant','remteam'))
-);
-alter table public.repair_showcase enable row level security;
-revoke all on public.repair_showcase from anon, authenticated, public;
-grant select, update on public.repair_showcase to service_role;
-insert into public.repair_showcase (brand) values ('rempoint') on conflict do nothing;
-
 create or replace function public.repair_request(p jsonb)
 returns jsonb language plpgsql security invoker set search_path = '' as $$
 declare
@@ -52,13 +43,6 @@ declare
   amount integer;
   new_status integer;
 begin
-  if op in ('showcase','choose') then
-    if op='choose' then
-      if a is not true then return '{"error":"denied"}'::jsonb; end if;
-      update public.repair_showcase set brand=b where singleton=true;
-    end if;
-    return (select jsonb_build_object('brand', brand) from public.repair_showcase where singleton=true);
-  end if;
   if op = 'state' then
     with visible as (
       select r.*, sum(coalesce(octet_length(r.photo),0)) over (order by r.created desc) as photo_bytes

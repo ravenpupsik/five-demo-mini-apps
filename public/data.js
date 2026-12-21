@@ -1,30 +1,3 @@
-const brands={
-rempoint:['RemPoint','#3854ed','#152783','Кабанбай батыра, 7/1','705 584 77 37','phone','RP','Ремонт техники','Техниканы жөндеу'],
-bazaar:['THE BAZAAR','#9dff58','#16261f','Желтоқсан, 27','705 285 95 54','laptop','TB','Ремонт ПК и ноутбуков','Компьютер жөндеу'],
-goodok:['GoodOk','#147eff','#12365e','Туркестан, 30/1','701 601 01 11','phone','GO','Сервис Apple','Apple сервисі'],
-garant:['Гарант Фикс','#008a76','#05423e','Кабанбай батыра, 7/2','702 186 08 20','phone','GF','Ремонт смартфонов','Смартфон жөндеу'],
-remteam:['REM TEAM','#ed5729','#521e34','Кабанбай батыра, 58Б','707 300 14 14','phone','RT','Сервисный центр','Сервис орталығы']
-}
-const equipment={
- phone:['Смартфоны','Смартфондар','iPhone 14 Pro|iPhone 15|iPhone 13|Samsung Galaxy S23|Xiaomi Redmi Note 12','screen battery port water check other'],
- laptop:['Ноутбуки','Ноутбуктер','MacBook Air M2|Lenovo IdeaPad|ASUS VivoBook|HP Pavilion','clean upgrade system power screen battery check other'],
- pc:['Компьютеры','Компьютерлер','Игровой ПК|iMac|ASUS ROG|Lenovo Legion','upgrade clean system power check other'],
- tablet:['Планшеты','Планшеттер','iPad Air|iPad Pro|Samsung Galaxy Tab','screen battery port water check other'],
- console:['Консоли','Консольдер','PlayStation 5|PlayStation 4|Xbox Series X|Nintendo Switch','clean power port check other']
-}
-const ranges={rempoint:['phone','laptop','tablet','pc'],bazaar:['laptop','pc'],goodok:['phone','tablet','laptop'],garant:['phone','tablet'],remteam:['phone','laptop','pc']}
-const services={
- check:['Диагностика','Диагностика',0,'30 мин','pulse'],
- screen:['Замена экрана','Экранды ауыстыру',28000,'90 мин','phone'],
- battery:['Замена аккумулятора','Батареяны ауыстыру',14500,'45 мин','battery'],
- port:['Ремонт разъёма','Ұяшықты жөндеу',9000,'60 мин','bolt'],
- water:['После попадания воды','Су тигеннен кейін',12000,'2 ч','drop'],
- clean:['Чистка и термопаста','Тазалау және термопаста',8500,'60 мин','fan'],
- upgrade:['Установка SSD или памяти','SSD немесе жад орнату',6000,'45 мин','chip'],
- system:['Настройка системы','Жүйені баптау',7500,'60 мин','tool'],
- power:['Не включается','Қосылмайды',0,'45 мин','bolt'],
- other:['Другая проблема','Басқа ақау',0,'30 мин','tool']
-}
 const phases=[['Заявка создана','Өтінім берілді'],['Запись подтверждена','Жазылу расталды'],['На диагностике','Диагностикада'],['В ремонте','Жөнделіп жатыр'],['Готово к выдаче','Алып кетуге дайын'],['Выдано','Берілді'],['Отменено','Бас тартылды']]
 const icons={
  home:'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',

@@ -126,6 +126,14 @@ function art(type, color) {
       many(4,i=>g('rotate('+(i*90)+' 269 152)',dot(269,132,10,'@glass')+dot(269,132,5,'none',accent,2)))+
       dot(180,193,8,'@chip','#8592ac'))
   }
+  if(type==='max'){
+    const pad=r(0,0,84,135,37,'@edge')+r(9,4,83,131,36,'@alloy')+r(16,7,72,124,32,'@case','#acb6ca',2)+r(32,-8,19,10,4,'@edge')
+    const band='M60 193V135C60 0 300 0 300 135V194'
+    const shell=p(band,'none','@edge',22)+p(band,'none','@alloy',15)+p('M68 115Q88 14 180 29Q272 14 292 115Q235 42 180 55Q125 42 68 115','@edge')
+    return '<svg viewBox="0 0 360 360"><defs>'+defs+'</defs>'+g('rotate(-12 180 180)',shell+g('translate(7 193) rotate(-12)',pad)+g('translate(270 193) scale(-1 1) rotate(-12)',pad))+'</svg>'
+  }
+  const paths={printer:'M90 139V36H270V139M90 249H38V140H322V249H270M91 214H269V323H91ZM250 177H276M129 257H228M129 290H209',chip:'M68 68H292V292H68ZM120 120H240V240H120ZM127 30V68M180 30V68M233 30V68M127 292V330M180 292V330M233 292V330M30 127H68M30 180H68M30 233H68M292 127H330M292 180H330M292 233H330',kettle:'M100 90H236L254 270Q250 310 211 310H106Q72 303 75 268ZM109 52H226M243 117Q338 93 316 193Q308 246 256 246M95 125L34 111L86 192M154 155V230',scooter:'M64 269H211L272 184M295 260L243 52H204M34 275a31 31 0 1 0 62 0a31 31 0 1 0-62 0M264 275a31 31 0 1 0 62 0a31 31 0 1 0-62 0'}
+  if(paths[type])return '<svg viewBox="0 0 360 360"><defs>'+defs+'</defs><g stroke-linejoin="round" stroke-linecap="round">'+p(paths[type],'none','@edge',21)+p(paths[type],'none',accent,11)+'</g></svg>'
   const content=type==='hero'?hero():type==='heroPC'||type==='laptop'?laptop(type==='heroPC'):type==='pc'?desktop():type==='console'?controller():phone(type==='tablet')
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" aria-hidden="true" focusable="false"><defs>'+defs+'</defs>'+content+'</svg>'
 }
