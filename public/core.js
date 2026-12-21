@@ -54,6 +54,18 @@ async function api(action,p={}){
  return j
 }
 const sync=async()=>{state=await api('state')}
+const ownerView=()=>isAdmin()||local||!!state?.localAdmin
+let activeBrand='rempoint'
+const clientURL=()=>location.origin+'/?brand='+brand
+function presenter(){
+ const live=activeBrand===brand
+ return `<section class="panel presenter">
+ <div class="row"><strong>${t('Показ клиенту','Клиентке көрсету')}</strong><small>${live?'● '+t('Активен','Белсенді'):t('Сейчас','Қазір')+' · '+brands[activeBrand][0]}</small></div>
+ ${btn('menu','<span><i class="dot" style="background:'+b[1]+'"></i>'+b[0]+'</span>'+ic('down'),'pick')}
+ ${!live&&!local&&!state.sqlite?btn('activate',t('Выбрать для бота и общей ссылки','Бот пен ортақ сілтеме үшін таңдау'),'primary'):''}
+ <div class="presentActions">${btn('present',t('Показать','Көрсету')+ic('arrow',17),'primary')}${!local?btn('copy',t('Скопировать ссылку','Сілтемені көшіру'),'soft'):''}</div>
+ <small>${t('Персональная ссылка всегда открывает '+b[0]+'.','Жеке сілтеме әрдайым '+b[0]+' ашады.')}</small></section>`
+}
 const navs=()=>[['home','home',t('Главная','Басты бет')],['catalog','grid',t('Услуги','Қызметтер')],['orders','list',t('Заявки','Өтінімдер')],['contacts','pin',t('Контакты','Байланыс')]]
 function logo(){return btn('menu',`<i class="logo"><svg width="27" height="27" viewBox="0 0 28 28"><path fill="currentColor" d="m3 15 9-12h7l-9 12zm6 10 9-12h7l-9 12z"/><circle fill="currentColor" cx="21" cy="6" r="3"/></svg></i>${b[0]}${ic('down',15)}`,'brand')}
 function header(){return `<header><div class="wrap top">${logo()}<nav>${navs().map(([p,i,x])=>btn('go:'+p,ic(i)+x,page===p?'active':'')).join('')}</nav><div class="actions">${btn('lang',t('RU','ҚАЗ')+ic('down',14),'lang')}${btn('menu',ic(isAdmin()?'tool':'person',21),'avatar','aria-label="Demo"')}</div></div></header>`}

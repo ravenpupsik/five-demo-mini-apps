@@ -3,8 +3,17 @@ function render(){
  document.title=b[0]+' · '+b[7+kk]
  document.body.dataset.brand=brand
  for(const [k,v] of Object.entries({accent:brand==='bazaar'?'#176343':brand==='remteam'?'#c13b18':brand==='goodok'?'#0966cd':b[1],bright:b[1],deep:b[2]}))document.body.style.setProperty('--'+k,v)
- const pages={home,catalog,contacts,booking,schedule,orders:()=>title(t('Мои заявки','Өтінімдерім'))+orders(),admin:dashboard}
+ const pages={home,catalog,contacts,booking,schedule,orders:()=>title(t('Мои заявки','Өтінімдерім'))+orders(),admin:()=>presenter()+dashboard()}
  root.innerHTML=header()+`<main class="wrap ${page==='home'?'':'narrow'}">${pages[page]()}</main><footer class="wrap">${demo()} · ${local?t('Данные в этом браузере','Деректер осы браузерде'):state.sqlite?'SQLite':'Supabase'} ${btn(isAdmin()?'go:home':'manage',isAdmin()?t('К клиенту','Клиентке'):t('Панель мастера','Шебер панелі'),'link')}</footer>`
+ if(!ownerView()){
+   const logo=root.querySelector('.brand')
+   logo.dataset.act='go:home'
+   logo.querySelector(':scope > svg')?.remove()
+   const avatar=root.querySelector('.avatar')
+   avatar.dataset.act='go:orders'
+   avatar.setAttribute('aria-label',t('Мои заявки','Өтінімдерім'))
+   root.querySelector('footer').textContent=demo()
+ }
  if($('calendar'))updateCalendar()
  if(tg?.BackButton)page==='home'?tg.BackButton.hide():tg.BackButton.show()
 }
@@ -30,6 +39,7 @@ async function run(job){
 }
 async function adminLogin(password){
  const res=await api('state',{admin:password})
+ if(!local&&!res.sqlite)activeBrand=(await api('showcase')).brand
  admin=password;state=res;tab='orders';go('admin')
 }
 function manage(){
@@ -37,22 +47,44 @@ function manage(){
  popup(`<h2>${t('Вход мастера','Шебердің кіруі')}</h2><form id="login"><label>${t('Ключ доступа','Кіру кілті')}<input type="password" name="pass" required autocomplete="current-password"></label><button class="primary">${t('Войти','Кіру')}</button></form>`)
 }
 async function leave(){
- if(admin){admin='';state=empty();go('home');await sync()}
+ if(admin){
+   if(!local)history.replaceState(null,'','/?brand='+brand+location.hash)
+   admin='';state=empty();modal.replaceChildren();go('home');await sync()
+ }
 }
 async function dispatch(action,el){
  let [a,x,...xs]=action.split(':'),value=action.slice(a.length+1)
  remember()
  switch(a){
  case 'close':return modal.close()
- case 'menu':return menu()
+ case 'menu':if(ownerView())return menu();return
+ case 'activate':
+   if(!isAdmin())return
+   activeBrand=(await api('choose')).brand
+   render();return toast(t('В боте и по общей ссылке откроется ','Бот пен ортақ сілтемеде ашылады · ')+b[0])
+ case 'copy':
+   if(!isAdmin())return
+   try{await navigator.clipboard.writeText(clientURL());toast(t('Ссылка скопирована','Сілтеме көшірілді'))}
+   catch{popup('<input readonly id="shareLink" value="'+esc(clientURL())+'">');$('shareLink').select()}
+   return
+ case 'present':
+   if(!isAdmin())return
+   draft={};selected='';await leave();return render()
  case 'brand':
+   if(!ownerView()||!Object.hasOwn(brands,x))return
+   if(isAdmin()){
+     const next=await api('state',{brand:x})
+     brand=x;b=brands[x];device=b[5];draft={};date=day(0);selected='';state=next;tab='orders'
+     if(!local)history.replaceState(null,'','/?admin=1&brand='+brand+location.hash)
+     return go('admin')
+   }
    await leave();brand=x;b=brands[x];device=b[5];draft={};date=day(0);state=empty()
    if(location.protocol!=='file:'){const u=new URL(location.href);u.searchParams.set('brand',x);u.searchParams.delete('admin');history.replaceState(null,'',u)}
    go('home');await sync();return render()
  case 'reset':
    if(confirm(t('Удалить тестовые заявки и настройки этого центра?','Осы орталықтың сынақ өтінімдері мен баптауларын өшіру керек пе?'))){localStorage.removeItem(key());admin='';draft={};await sync();go('home')}return
  case 'lang':kk=1-kk;localStorage.setItem('language',kk?'kk':'ru');return render()
- case 'manage':return manage()
+ case 'manage':if(ownerView()||params.get('admin')==='1')return manage();return
  case 'go':
    await leave()
    if(x==='orders'||x==='home')await sync()
@@ -121,7 +153,15 @@ async function refresh(){
  }catch{}
 }
 async function start(){
- try{await sync();render();if(params.get('admin')==='1')await manage()}
+ try{
+   if(!local&&!Object.hasOwn(brands,slug)&&!['localhost','127.0.0.1'].includes(location.hostname)){
+     const choice=await api('showcase')
+     if(choice&&Object.hasOwn(brands,choice.brand)){
+       brand=activeBrand=choice.brand;b=brands[brand];device=b[5]
+     }
+   }
+   await sync();render();if(params.get('admin')==='1')await manage()
+ }
  catch(e){root.innerHTML=`<main class="wrap"><h2>${t('Нет связи с сервером','Сервермен байланыс жоқ')}</h2><button class="primary" onclick="location.reload()">${t('Повторить','Қайталау')}</button></main>`;error(e);return}
  tg?.BackButton?.onClick(()=>{if(modal.open)modal.close();else run(()=>dispatch('go:'+({schedule:'booking',booking:'catalog'}[page]||'home')))})
  window.addEventListener('storage',refresh)

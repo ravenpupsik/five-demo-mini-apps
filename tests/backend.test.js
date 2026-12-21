@@ -68,6 +68,8 @@ test('HTTP контракт и обработка вебхука без наст
   assert.equal((await call({...base,brand:'unknown'}))[0],400)
   assert.equal((await call({...base,admin:key}))[0],200)
   assert.equal(requests.at(-1).admin,true)
+  assert.equal((await call({...base,action:'choose'}))[0],403)
+  assert.equal((await call({...base,admin:key,action:'choose'}))[0],200)
   result = {error:'conflict'}
   assert.equal((await call({...base,action:'create',order}))[0],409)
   result = {ok:true,update:{...order,tg:'345',status:0,language:'kk'}}
@@ -91,6 +93,11 @@ test('HTTP контракт и обработка вебхука без наст
   assert.equal(telegram.at(-1).reply_markup.inline_keyboard[0][0].web_app.url,'https://example.invalid/?brand=bazaar&admin=1')
   await call({message:{...message,from:{id:555}}},webhook,headers)
   assert.equal(requests.length,n)
+  result={brand:'bazaar'}
+  await call({message:{...message,text:'/start'}},webhook,headers)
+  assert.equal(telegram.at(-1).reply_markup.inline_keyboard[0][0].web_app.url,'https://example.invalid/?brand=bazaar')
+  await call({message:{...message,text:'/admin'}},webhook,headers)
+  assert.equal(telegram.at(-1).reply_markup.inline_keyboard[0][0].web_app.url,'https://example.invalid/?brand=bazaar&admin=1')
   result = {ok:true}
   await call({message},webhook,headers)
   assert.equal(requests.at(-1).action,'block')
